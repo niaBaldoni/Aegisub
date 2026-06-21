@@ -25,6 +25,7 @@ TextFileReader::TextFileReader(agi::fs::path const& filename, const char *encodi
 : file(std::make_unique<agi::read_file_mapping>(filename))
 , stream(std::make_unique<boost::interprocess::ibufferstream>(file->read(), file->size()))
 , trim(trim)
+, first_line(true)
 , iter(agi::line_iterator<std::string>(*stream, encoding))
 {
 }
@@ -37,7 +38,10 @@ std::string TextFileReader::ReadLineFromFile() {
 	++iter;
 	if (trim)
 		boost::trim(str);
-	if (str.starts_with("\xEF\xBB\xBF"))
-		str.erase(0, 3);
+	if (first_line) {
+		first_line = false;
+		if (str.starts_with("\xEF\xBB\xBF"))
+			str.erase(0, 3);
+	}
 	return str;
 }
